@@ -1,81 +1,296 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
 <title>Financial Breakdown</title>
-<link rel="manifest" href="manifest.webmanifest">
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="./manifest.webmanifest">
+
+<!-- Theme -->
 <meta name="theme-color" content="#0d0f14">
+<meta name="background-color" content="#0d0f14">
+
+<!-- Mobile App Support -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Breakdown">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<meta name="claude:search" content="A pie chart calculator for money values. You enter seven amounts (customer paid, fees, complaint and cancellation charges, taxes, refunds, discount, payout) and it draws a pie with each sector's percentage, variable name and value. Dark, minimal look; also called a payment breakdown or settlement split chart.">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<!-- Correct Root-Level Icon Paths -->
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+<meta name="description" content="Financial Breakdown - A pie chart visualiser for customer payments, fees, refunds, taxes, discounts and payouts.">
+
 <style>
   :root {
     box-sizing: border-box;
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    --bg:#0d0f14; --card:#151820; --border:#252a35; --text:#e8eaf0; --muted:#8a90a6; --input:#0d0f14; --accent:#4ecdc4; --slice-gap:#151820;
+
+    --bg:#0d0f14;
+    --card:#151820;
+    --border:#252a35;
+    --text:#e8eaf0;
+    --muted:#8a90a6;
+    --input:#0d0f14;
+    --accent:#4ecdc4;
+    --slice-gap:#151820;
+
     color-scheme: dark;
   }
+
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
-      --bg:#f3f4f8; --card:#ffffff; --border:#dde0ea; --text:#161923; --muted:#5d6479; --input:#f3f4f8; --accent:#0e8f86; --slice-gap:#ffffff;
+      --bg:#f3f4f8;
+      --card:#ffffff;
+      --border:#dde0ea;
+      --text:#161923;
+      --muted:#5d6479;
+      --input:#f3f4f8;
+      --accent:#0e8f86;
+      --slice-gap:#ffffff;
       color-scheme: light;
     }
   }
+
   :root[data-theme="light"] {
-    --bg:#f3f4f8; --card:#ffffff; --border:#dde0ea; --text:#161923; --muted:#5d6479; --input:#f3f4f8; --accent:#0e8f86; --slice-gap:#ffffff;
+    --bg:#f3f4f8;
+    --card:#ffffff;
+    --border:#dde0ea;
+    --text:#161923;
+    --muted:#5d6479;
+    --input:#f3f4f8;
+    --accent:#0e8f86;
+    --slice-gap:#ffffff;
     color-scheme: light;
   }
-  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: 'DM Mono', ui-monospace, monospace; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 28px 16px 48px; }
-  h1 { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.5rem, 6vw, 2.2rem); margin-bottom: 6px; background: linear-gradient(135deg,#f4c542,#4ecdc4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; text-align: center; }
-  .sub { color: var(--muted); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 26px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; width: 100%; max-width: 480px; margin-bottom: 20px; }
-  .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; margin-bottom: 12px; }
-  .lab { display: flex; align-items: center; gap: 9px; font-size: .78rem; color: var(--muted); min-width: 0; }
-  .lab b { color: var(--text); font-weight: 500; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  input { background: var(--input); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font: inherit; font-size: 16px; padding: 8px 12px; width: 130px; text-align: right; outline: none; }
-  input:focus { border-color: var(--accent); }
-  .btns { display: flex; gap: 10px; margin-top: 8px; }
-  button { font: inherit; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; padding: 13px; border-radius: 10px; cursor: pointer; }
-  .go { flex: 1; border: none; background: linear-gradient(135deg,#f4c542,#4ecdc4); color: #0d0f14; font-weight: 500; }
-  .clr { border: 1px solid var(--border); background: transparent; color: var(--muted); }
-  .go:active, .clr:active { transform: scale(.97); }
-  #result { display: none; }
-  #result.on { display: block; }
-  .pie { display: flex; justify-content: center; margin-bottom: 24px; }
-  canvas { width: 260px; height: 260px; max-width: 100%; }
-  .leg { display: grid; grid-template-columns: 10px 1fr auto auto; gap: 8px 10px; align-items: center; font-size: .76rem; }
-  .leg .n { color: var(--muted); }
-  .leg .v { font-weight: 500; }
-  .leg .p { font-weight: 500; min-width: 46px; text-align: right; }
-  .tot { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); }
-  .tot span:last-child { color: var(--text); font-weight: 500; }
-  .msg { text-align: center; color: var(--muted); font-size: .78rem; }
+
+  html {
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', ui-monospace, monospace;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 16px 48px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.5rem, 6vw, 2.2rem);
+    margin-bottom: 6px;
+    background: linear-gradient(135deg,#f4c542,#4ecdc4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+  }
+
+  .sub {
+    color: var(--muted);
+    font-size: .7rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 26px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 20px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .lab {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: .78rem;
+    color: var(--muted);
+    min-width: 0;
+  }
+
+  .lab b {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  input {
+    background: var(--input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    padding: 8px 12px;
+    width: 130px;
+    text-align: right;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+  }
+
+  .btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  button {
+    font: inherit;
+    font-size: .8rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 13px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .go {
+    flex: 1;
+    border: none;
+    background: linear-gradient(135deg,#f4c542,#4ecdc4);
+    color: #0d0f14;
+    font-weight: 500;
+  }
+
+  .clr {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .go:active, .clr:active {
+    transform: scale(.97);
+  }
+
+  #result {
+    display: none;
+  }
+
+  #result.on {
+    display: block;
+  }
+
+  .pie {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  canvas {
+    width: 260px;
+    height: 260px;
+    max-width: 100%;
+  }
+
+  .leg {
+    display: grid;
+    grid-template-columns: 10px 1fr auto auto;
+    gap: 8px 10px;
+    align-items: center;
+    font-size: .76rem;
+  }
+
+  .leg .n {
+    color: var(--muted);
+  }
+
+  .leg .v {
+    font-weight: 500;
+  }
+
+  .leg .p {
+    font-weight: 500;
+    min-width: 46px;
+    text-align: right;
+  }
+
+  .tot {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  .tot span:last-child {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .msg {
+    text-align: center;
+    color: var(--muted);
+    font-size: .78rem;
+  }
 </style>
 </head>
+
 <body>
+
 <h1>Financial Breakdown</h1>
 <p class="sub">Pie chart visualiser</p>
 
 <div class="card">
   <div id="fields"></div>
+
   <div class="btns">
-    <button class="clr" id="clr">Clear</button>
-    <button class="go" id="go">Generate Chart</button>
+    <button class="clr" id="clr" type="button">Clear</button>
+    <button class="go" id="go" type="button">Generate Chart</button>
   </div>
 </div>
 
 <div class="card" id="result">
-  <div class="pie"><canvas id="pie"></canvas></div>
+  <div class="pie">
+    <canvas id="pie"></canvas>
+  </div>
+
   <div class="leg" id="leg"></div>
-  <div class="tot"><span>Total</span><span id="tot">0.00</span></div>
+
+  <div class="tot">
+    <span>Total</span>
+    <span id="tot">0.00</span>
+  </div>
 </div>
 
 <script>
@@ -88,57 +303,153 @@ const V = [
   {k:'F', l:'Discount', c:'#fb923c'},
   {k:'G', l:'Payout', c:'#f472b6'}
 ];
-const $ = id => document.getElementById(id);
-$('fields').innerHTML = V.map(v => `<div class="row"><div class="lab"><span class="dot" style="background:${v.c}"></span><b>${v.k}</b><span>${v.l}</span></div><input type="number" inputmode="decimal" id="i${v.k}" placeholder="0.00" min="0" step="0.01"></div>`).join('');
 
-const fmt = n => n.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
-const val = k => Math.max(0, parseFloat($('i'+k).value) || 0);
+const $ = id => document.getElementById(id);
+
+$('fields').innerHTML = V.map(v =>
+  `<div class="row">
+    <div class="lab">
+      <span class="dot" style="background:${v.c}"></span>
+      <b>${v.k}</b>
+      <span>${v.l}</span>
+    </div>
+    <input type="number" inputmode="decimal"
+      id="i${v.k}" placeholder="0.00" min="0" step="0.01">
+  </div>`
+).join('');
+
+const fmt = n => n.toLocaleString(undefined, {
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+});
+
+const val = k => Math.max(
+  0,
+  parseFloat($('i'+k).value) || 0
+);
 
 function draw() {
+
   const vals = V.map(v => val(v.k));
   const total = vals.reduce((a,b) => a+b, 0);
+
   $('result').classList.add('on');
   $('tot').textContent = fmt(total);
 
-  const cv = $('pie'), dpr = window.devicePixelRatio || 1, S = 260;
-  cv.width = S*dpr; cv.height = S*dpr;
-  const x = cv.getContext('2d'); x.scale(dpr, dpr); x.clearRect(0,0,S,S);
-  const cx = S/2, cy = S/2, r = S/2 - 4;
-  const gap = getComputedStyle(document.documentElement).getPropertyValue('--slice-gap').trim() || '#151820';
+  const cv = $('pie');
+  const dpr = window.devicePixelRatio || 1;
+  const S = 260;
+
+  cv.width = S*dpr;
+  cv.height = S*dpr;
+
+  const x = cv.getContext('2d');
+
+  x.scale(dpr, dpr);
+  x.clearRect(0,0,S,S);
+
+  const cx = S/2;
+  const cy = S/2;
+  const r = S/2 - 4;
+
+  const gap = getComputedStyle(
+    document.documentElement
+  ).getPropertyValue('--slice-gap').trim() || '#151820';
 
   if (total === 0) {
-    x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--border').trim(); x.fill();
-    $('leg').innerHTML = '<div class="msg" style="grid-column:1/-1">Enter at least one value above zero.</div>';
+
+    x.beginPath();
+    x.arc(cx,cy,r,0,Math.PI*2);
+    x.fillStyle = getComputedStyle(
+      document.documentElement
+    ).getPropertyValue('--border').trim();
+
+    x.fill();
+
+    $('leg').innerHTML =
+      '<div class="msg" style="grid-column:1/-1">Enter at least one value above zero.</div>';
+
     return;
   }
 
   let a = -Math.PI/2;
+
   V.forEach((v,i) => {
+
     if (vals[i] <= 0) return;
+
     const s = vals[i]/total*Math.PI*2;
-    x.beginPath(); x.moveTo(cx,cy); x.arc(cx,cy,r,a,a+s); x.closePath();
-    x.fillStyle = v.c; x.fill();
-    x.strokeStyle = gap; x.lineWidth = 2; x.stroke();
+
+    x.beginPath();
+    x.moveTo(cx,cy);
+    x.arc(cx,cy,r,a,a+s);
+    x.closePath();
+
+    x.fillStyle = v.c;
+    x.fill();
+
+    x.strokeStyle = gap;
+    x.lineWidth = 2;
+    x.stroke();
+
     const pct = vals[i]/total*100;
+
     if (pct >= 5) {
+
       const m = a + s/2;
-      x.fillStyle = 'rgba(0,0,0,.8)'; x.font = '500 11px "DM Mono", monospace';
-      x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillText(v.k + ' ' + pct.toFixed(1) + '%', cx + Math.cos(m)*r*.66, cy + Math.sin(m)*r*.66);
+
+      x.fillStyle = 'rgba(0,0,0,.8)';
+      x.font = '500 11px "DM Mono", monospace';
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+
+      x.fillText(
+        v.k + ' ' + pct.toFixed(1) + '%',
+        cx + Math.cos(m)*r*.66,
+        cy + Math.sin(m)*r*.66
+      );
     }
+
     a += s;
   });
 
-  $('leg').innerHTML = V.map((v,i) => `<span class="dot" style="background:${v.c}"></span><span class="n">${v.k} · ${v.l}</span><span class="v">${fmt(vals[i])}</span><span class="p" style="color:${v.c}">${(vals[i]/total*100).toFixed(1)}%</span>`).join('');
+  $('leg').innerHTML = V.map((v,i) =>
+    `<span class="dot" style="background:${v.c}"></span>
+     <span class="n">${v.k} · ${v.l}</span>
+     <span class="v">${fmt(vals[i])}</span>
+     <span class="p" style="color:${v.c}">${(vals[i]/total*100).toFixed(1)}%</span>`
+  ).join('');
 }
 
 $('go').onclick = draw;
-$('clr').onclick = () => { V.forEach(v => $('i'+v.k).value = ''); $('result').classList.remove('on'); };
-document.addEventListener('keydown', e => { if (e.key === 'Enter') draw(); });
 
+$('clr').onclick = () => {
+  V.forEach(v => $('i'+v.k).value = '');
+  $('result').classList.remove('on');
+};
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') draw();
+});
+
+// PWA SERVICE WORKER REGISTRATION
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+  window.addEventListener('load', () => {
+
+    navigator.serviceWorker.register('./sw.js', {
+      scope: './'
+    })
+    .then(reg => {
+      console.log('PWA Service Worker registered:', reg.scope);
+    })
+    .catch(err => {
+      console.error('PWA Service Worker registration failed:', err);
+    });
+
+  });
 }
 </script>
+
 </body>
 </html>
